@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Blast Furnace Reports</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/styles.css">
+
+    <!-- ✅ XLSX (ONLY ONCE, CORRECT PLACE) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+
+<script>
+    // ✅ BLOCK DIRECT ACCESS WITHOUT LOGIN
+    if (localStorage.getItem("loggedIn") !== "true") {
+        window.location.href = "/login.html";
+    }
+</script>
+
+
+<div class="layout">
+
+    <!-- ===== SIDEBAR ===== -->
+    <div class="sidebar">
+
+        <!-- Sidebar Header -->
+        <div class="sidebar-header">
+
+            <div class="logo-wrapper">
+                <img src="/images/logo.png" alt="Company Logo" class="sidebar-logo">
+            </div>
+
+            <div class="sidebar-title">ERP REPORTS</div>
+        </div>
+
+        <!-- Sidebar Menu -->
+        <div class="nav nav-pills flex-column">
+            <a class="nav-link active" data-bs-toggle="pill" href="#stock">
+                Pig Iron Stock Report
+            </a>
+
+            <a class="nav-link" data-bs-toggle="pill" href="#sales">
+                Sales Order Pending Report
+            </a>
+
+            <a class="nav-link" data-bs-toggle="pill" href="#aging">
+                Customer Aging Report
+            </a>
+
+            <a class="nav-link" data-bs-toggle="pill" href="#agingsum">
+                Customer Aging Summary Report
+            </a>
+
+            <a class="nav-link" data-bs-toggle="pill" href="#salesSummary">
+                Sales Summary Report
+            </a>
+
+            <div class="mt-auto">
+                <a href="#" class="nav-link text-danger" onclick="logout()">
+                    Logout
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <div class="main-content">
+
+        <h4 class="page-title">Blast Furnace – Reports</h4>
+
+        <div class="tab-content">
+
+            <!-- ================= STOCK TAB ================= -->
+            <div class="tab-pane fade show active" id="stock">
+
+                <div class="filter-card mb-3">
+                    <h6 class="text-center">Pig Iron Sales Report</h6>
+                </div>
+
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-success" onclick="exportStock()">
+                        Export Excel
+                    </button>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-wrapper"> <!-- ✅ THIS IS IMPORTANT -->
+                        <table class="table table-sm table-hover">
+                            <thead>
+                            <tr>
+                                <th>Division Name</th>
+                                <th>Item Name</th>
+                                <th>Opening Qty</th>
+                                <th>Receipt Qty</th>
+                                <th>Issued Qty</th>
+                                <th>Closing Qty</th>
+                            </tr>
+                            </thead>
+                            <tbody id="stockTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= SALES TAB ================= -->
+            <div class="tab-pane fade" id="sales">
+
+                <!-- FILTER -->
+                <div class="filter-card mb-3">
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-md-3">
+                            <label class="form-label">From Date</label>
+                            <input type="date" id="fromDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">To Date</label>
+                            <input type="date" id="toDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100" onclick="loadSales()">
+                                Generate
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ✅ EXPORT BUTTON (CORRECT PLACE) -->
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-success" onclick="exportSales()">
+                        Export Excel
+                    </button>
+                </div>
+
+                <div class="content-card">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                        <tr>
+                            <th>Division</th>
+                            <th>Customer</th>
+                            <th>Order No</th>
+                            <th>Order Date</th>
+                            <th>Item</th>
+                            <th>Order Qty</th>
+                            <th>Executed Qty</th>
+                            <th>Balance Qty</th>
+                        </tr>
+                        </thead>
+                        <tbody id="salesTable"></tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <!-- ================= AGING TAB ================= -->
+            <div class="tab-pane fade" id="aging">
+
+                <div class="filter-card mb-3">
+                    <h6 class="text-align: center">Customer Aging Report</h6>
+                </div>
+
+                <!-- ✅ EXPORT BUTTON -->
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-success" onclick="exportAgingToExcel()">
+                        Export Excel
+                    </button>
+                </div>
+
+                <div class="content-card">
+                    <div class="table-wrapper">
+                        <table class="table table-sm table-hover">
+                            <thead>
+                            <tr>
+                                <th>Division</th>
+                                <th>Customer</th>
+                                <th>Agent</th>
+                                <th>Bill No</th>
+                                <th>Bill Date</th>
+                                <th>Due Date</th>
+                                <th>Credit Days</th>
+                                <th>Overdue Days</th>
+                                <th>Ledger Balance</th>
+                                <th>1–10</th>
+                                <th>11–20</th>
+                                <th>21–30</th>
+                                <th>31+</th>
+                            </tr>
+                            </thead>
+                            <tbody id="agingTable"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+                <!-- ================= AGING SUMMARY TAB ================= -->
+                <div class="tab-pane fade" id="agingsum">
+
+                    <div class="filter-card mb-3">
+                        <h6 class="text-center">Customer Aging Summary Report</h6>
+                    </div>
+
+                    <div class="d-flex justify-content-end mb-2">
+                        <button class="btn btn-success" onclick="exportAgingSumToExcel()">
+                            Export Excel
+                        </button>
+                    </div>
+
+                    <div class="content-card">
+                        <div class="table-wrapper">
+                            <table class="table table-sm table-hover">
+                                <thead>
+                                <tr>
+                                    <th>Division</th>
+                                    <th>Customer</th>
+                                    <th>Agent</th>
+                                    <th class="text-end">Ledger Balance</th>
+                                    <th class="text-end">Due Amount</th>
+                                    <th class="text-end">Not Due Amount</th>
+                                    <th class="text-end">1–10</th>
+                                    <th class="text-end">11–20</th>
+                                    <th class="text-end">1–30</th>
+                                    <th class="text-end">31+</th>
+                                </tr>
+                                </thead>
+                                <tbody id="agingSumTable"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            <!-- ================= SALES SUMMARY TAB ================= -->
+            <div class="tab-pane fade" id="salesSummary">
+
+                <div class="filter-card mb-3">
+                    <h6 class="text-center">Sales Summary</h6>
+                </div>
+
+                <!-- DATE FILTER -->
+                <div class="filter-card mb-3">
+                    <div class="row g-3 align-items-end">
+
+                        <div class="col-md-3">
+                            <label class="form-label">From Date</label>
+                            <input type="date" id="salesFromDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label">To Date</label>
+                            <input type="date" id="salesToDate" class="form-control">
+                        </div>
+
+                        <div class="col-md-2">
+                            <button class="btn btn-primary w-100"
+                                    onclick="loadSalesSummaryByDate()">
+                                Generate
+                            </button>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ✅ EXPORT BUTTON -->
+                <div class="d-flex justify-content-end mb-2">
+                    <button class="btn btn-success" onclick="exportSalesSummary()">
+                        Export Excel
+                    </button>
+                </div>
+                <!-- ===== KPI CARDS ===== -->
+                <div class="row mb-3">
+
+                    <div class="col-md-4">
+                        <div class="card text-center shadow-sm kpi-card"
+                             style="cursor:pointer"
+                             onclick="loadDetailsByCard('TODAY',this)">
+                            <div class="card-body">
+                                <h6>Today's Sales Qty</h6>
+                                <h4 id="todayQty">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card text-center shadow-sm kpi-card"
+                             style="cursor:pointer"
+                             onclick="loadDetailsByCard('YESTERDAY',this)">
+                            <div class="card-body">
+                                <h6>Yesterday's Sales Qty</h6>
+                                <h4 id="yesterdayQty">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="card text-center shadow-sm kpi-card"
+                             style="cursor:pointer"
+                             onclick="loadDetailsByCard('MONTH',this)">
+                            <div class="card-body">
+                                <h6>Month Sales Qty (Upto Selected Date)</h6>
+                                <h4 id="monthQty">0</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- ===== DETAILS TABLE (LOADS ON CLICK) ===== -->
+                <div class="content-card">
+                    <table class="table table-sm table-hover">
+                        <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Invoice No</th>
+                            <th>Invoice Date</th>
+                            <th>Item</th>
+                            <th>UOM</th>
+                            <th class="text-end">Qty</th>
+                        </tr>
+                        </thead>
+                        <tbody id="salesSummaryTable"></tbody>
+
+                        <!-- ? SUMMARY TOTALS GO HERE -->
+                        <tfoot id="salesSummaryFooter"></tfoot>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- YOUR JS -->
+<script src="/app.js"></script>
+
+<script>
+    function logout() {
+        localStorage.removeItem("loggedIn");
+        window.location.href = "/login.html";
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | ERP Reports</title>
+
+    <!-- ✅ Bootstrap CSS (MUST be link tag) -->
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+            rel="stylesheet">
+
+    <!-- ✅ Existing project CSS (MUST be link tag) -->
+    <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <div class="login-glass">
+
+<!-- ✅ Centered container -->
+<div class="d-flex align-items-center justify-content-center" style="min-height:100vh;">
+
+    <!-- ✅ Reuse your glass card -->
+    <div class="content-card" style="width:380px;">
+
+        <!-- ✅ Logo -->
+        <div class="text-center mb-3">
+            <img src="/images/logo.png" alt="Company Logo" style="max-width:180px;">
+        </div>
+
+        <!-- ✅ Title (uses existing CSS) -->
+        <h5 class="page-title mb-3">ERP REPORTS LOGIN</h5>
+
+        <!-- ✅ Login Form -->
+        <form onsubmit="return validateLogin();">
+
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input
+                        type="text"
+                        id="username"
+                        class="form-control"
+                        placeholder="Enter username"
+                        required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input
+                        type="password"
+                        id="password"
+                        class="form-control"
+                        placeholder="Enter password"
+                        required>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">
+                    Login
+                </button>
+            </div>
+
+            <!-- ✅ Error message -->
+            <div id="loginError"
+                 class="text-danger text-center mt-2"
+                 style="display:none;">
+                Invalid username or password
+            </div>
+
+        </form>
+    </div>
+</div>
+    </div>
+</div>
+
+<!-- ✅ Login Validation Script -->
+
+<script>
+    function validateLogin() {
+
+        const users = [
+            { username: "MKT-RN", password: "RN@123" },
+            { username: "MKT-MKR", password: "MKR@123" },
+            { username: "MIS-AKB", password: "7" }
+        ];
+
+        const u = document.getElementById("username").value.trim();
+        const p = document.getElementById("password").value.trim();
+
+        const valid = users.some(user =>
+            user.username === u && user.password === p
+        );
+        if (valid) {
+            // ✅ STORE LOGIN SESSION
+            localStorage.setItem("loggedIn", "true");
+
+            // ✅ Redirect to dashboard
+            window.location.href = "/index.html";
+        } else {
+            document.getElementById("loginError").style.display = "block";
+        }
+        return false;
+    }
+</script>
+</body>
+</html>
